@@ -1,0 +1,61 @@
+# Trading 212 Fear & Greed bot - instructions
+# Copy to instructions.yaml and edit. The file is re-read every cycle, so
+# changes apply without restarting the bot.
+
+account:
+  environment: demo      # demo (paper money) | live (real money)
+  dry_run: true          # true = log what it would do, place no orders.
+                         # live + dry_run: false also needs T212_ALLOW_LIVE=yes in the environment.
+
+instrument:
+  # Trading 212 ticker of the instrument to trade. The API only works with
+  # Invest / Stocks ISA accounts, so this is typically a crypto ETP/ETN.
+  # Find tickers with:  npm run instruments -- bitcoin
+  ticker: "REPLACE_ME"
+  quantity_decimals: 4   # fractional precision for order quantities (0 = whole units only)
+
+schedule:
+  interval_minutes: 240  # how often `npm start` runs a cycle. The index updates once a day.
+
+# Hard safety limits, applied to every buy (amounts are in the account currency).
+limits:
+  max_order_value: 100        # never spend more than this in one order
+  min_cash_reserve: 50        # always leave at least this much cash
+  max_position_value: 1000    # stop buying once the holding is worth this much
+  # The API has no price quotes; prices come from your existing position.
+  # With no position yet, a quantity-based first buy cannot be value-checked.
+  # Set true to allow that first buy anyway.
+  allow_unpriced_first_buy: false
+
+# Evaluated top to bottom. With first_match_only: true, only the first rule that
+# matches (and is not cooling down) acts in a cycle.
+first_match_only: true
+
+# Each rule:
+#   name                 label used in logs and cooldowns
+#   action               buy | sell
+#   fng_min / fng_max    inclusive index range (0-100); either or both
+#   classification       optional: one or a list of "Extreme Fear", "Fear",
+#                        "Neutral", "Greed", "Extreme Greed"
+#   size (exactly one):  amount (buy, account currency) | quantity (units) |
+#                        percent_of_position (sell)
+#   cooldown_hours       minimum time between orders from this rule (default 24)
+rules:
+  - name: Buy more in extreme fear
+    action: buy
+    fng_max: 15
+    amount: 100
+    cooldown_hours: 24
+
+  - name: Buy in fear
+    action: buy
+    fng_min: 16
+    fng_max: 30
+    amount: 50
+    cooldown_hours: 48
+
+  - name: Take profit in extreme greed
+    action: sell
+    fng_min: 80
+    percent_of_position: 25
+    cooldown_hours: 72

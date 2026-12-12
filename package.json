@@ -1,0 +1,27 @@
+{
+  "name": "trading212-fng-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scheduled Trading 212 bot that trades on the Crypto Fear & Greed Index, driven by an instructions file.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "start": "tsx src/index.ts run",
+    "once": "tsx src/index.ts once",
+    "check": "tsx src/index.ts check",
+    "instruments": "tsx src/index.ts instruments"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
